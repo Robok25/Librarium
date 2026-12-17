@@ -14,7 +14,7 @@ import java.util.zip.ZipFile
 import javax.xml.parsers.DocumentBuilderFactory
 
 object CoverStore {
-    fun extract(context: Context, uri: Uri, title: String, author: String): String {
+    fun extract(context: Context, uri: Uri, title: String, author: String): String = runCatching {
         val key = MessageDigest.getInstance("SHA-256").digest(uri.toString().toByteArray()).joinToString("") { "%02x".format(it) }
         val dir = File(context.filesDir, "covers").apply { mkdirs() }
         val cached = dir.listFiles()?.firstOrNull { it.name.startsWith(key) }
@@ -80,5 +80,5 @@ object CoverStore {
                 if (output.length() > 0) output.absolutePath else ""
             }.getOrDefault("")
         } finally { temp.delete() }
-    }
+    }.getOrDefault("")
 }
