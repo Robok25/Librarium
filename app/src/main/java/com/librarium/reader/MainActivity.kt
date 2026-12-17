@@ -61,7 +61,7 @@ class MainActivity : ComponentActivity() {
                 LibraryScreen(
                     books = books, hasFolder = folder != null, notice = notice,
                     chooseFolder = { chooser.launch(null) },
-                    refresh = { folder?.let(::scan) }, openBook = { book -> startActivity(Intent(this, EpubReaderActivity::class.java).putExtra("uri", book.uri.toString()).putExtra("title", book.title)) }
+                    refresh = { folder?.let(::scan) }, openBook = { book -> startActivity(Intent(this, EpubReaderActivity::class.java).putExtra("uri", book.uri.toString()).putExtra("title", book.title)) }, saveBook = ::saveMetadata
                 )
             }
         }
@@ -78,7 +78,14 @@ class MainActivity : ComponentActivity() {
                         if (entry.isDirectory) walk(entry)
                         else if (entry.isFile && entry.name?.endsWith(".epub", true) == true) {
                             val name = entry.name ?: "Sin título.epub"
-                            found += parseBook(entry.uri, name)
+                            val parsed = parseBook(entry.uri, name)
+                            val prefs = getSharedPreferences("librarium", MODE_PRIVATE)
+                            found += parsed.copy(
+                                title = prefs.getString("title:" + parsed.uri, parsed.title) ?: parsed.title,
+                                author = prefs.getString("author:" + parsed.uri, parsed.author) ?: parsed.author,
+                                series = prefs.getString("series:" + parsed.uri, parsed.series) ?: parsed.series,
+                                category = prefs.getString("category:" + parsed.uri, parsed.category) ?: parsed.category
+                            )
                         }
                     }
                 }
@@ -93,6 +100,12 @@ class MainActivity : ComponentActivity() {
         }.start()
     }
 
+    private fun saveMetadata(book: Book, title: String, author: String, series: String, category: String) {
+        getSharedPreferences("librarium", MODE_PRIVATE).edit()
+            .putString("title:" + book.uri, title).putString("author:" + book.uri, author)
+            .putString("series:" + book.uri, series).putString("category:" + book.uri, category).apply()
+        folder?.let(::scan)
+    }
     private fun parseBook(uri: Uri, filename: String): Book {
         var title = filename.removeSuffix(".epub")
         var author = "Autor desconocido"
@@ -145,9 +158,10 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-private fun LibraryScreen(books: List<Book>, hasFolder: Boolean, notice: String, chooseFolder: () -> Unit, refresh: () -> Unit, openBook: (Book) -> Unit) {
+private fun LibraryScreen(books: List<Book>, hasFolder: Boolean, notice: String, chooseFolder: () -> Unit, refresh: () -> Unit, openBook: (Book) -> Unit, saveBook: (Book, String, String, String, String) -> Unit) {
     var tab by remember { mutableStateOf("Estantería") }
     var search by remember { mutableStateOf("") }
+    var editBook by remember { mutableStateOf<Book?>(null) }
     val filtered = books.filter { search.isBlank() || listOf(it.title, it.author, it.series, it.category).any { field -> field.contains(search, ignoreCase = true) } }
     Column(Modifier.fillMaxSize().background(cream).padding(16.dp)) {
         Text("LIBRARIUM", color = forest, fontWeight = FontWeight.Bold, letterSpacing = 3.sp, fontSize = 24.sp)
@@ -172,7 +186,7 @@ private fun LibraryScreen(books: List<Book>, hasFolder: Boolean, notice: String,
             LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(vertical = 18.dp)) {
                 items(filtered.chunked(3)) { row ->
                     Row(Modifier.fillMaxWidth().background(Color(0xFFEDE4D6)).padding(horizontal = 10.dp, vertical = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        row.forEach { book -> BookSpine(book, Modifier.weight(1f)) { openBook(book) } }
+                        row.forEach { book -> BookSpine(book, Modifier.weight(1f), { openBook(book) }, { editBook = book }) }
                         repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
                     }
                     Box(Modifier.fillMaxWidth().height(9.dp).background(walnut))
@@ -192,10 +206,25 @@ private fun LibraryScreen(books: List<Book>, hasFolder: Boolean, notice: String,
             }
         }
     }
+    editBook?.let { book ->
+        var title by remember(book) { mutableStateOf(book.title) }
+        var author by remember(book) { mutableStateOf(book.author) }
+        var series by remember(book) { mutableStateOf(book.series) }
+        var category by remember(book) { mutableStateOf(book.category) }
+        AlertDialog(onDismissRequest = { editBook = null }, title = { Text("Editar datos del libro") },
+            text = { Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(title, { title = it }, label = { Text("Título") }, singleLine = true)
+                OutlinedTextField(author, { author = it }, label = { Text("Autor") }, singleLine = true)
+                OutlinedTextField(series, { series = it }, label = { Text("Saga") }, singleLine = true)
+                OutlinedTextField(category, { category = it }, label = { Text("Categoría") }, singleLine = true)
+            } },
+            confirmButton = { TextButton(onClick = { saveBook(book, title, author, series, category); editBook = null }) { Text("Guardar") } },
+            dismissButton = { TextButton(onClick = { editBook = null }) { Text("Cancelar") } })
+    }
 }
 
 @Composable
-private fun BookSpine(book: Book, modifier: Modifier, onClick: () -> Unit) {
+private fun BookSpine(book: Book, modifier: Modifier, onClick: () -> Unit, onEdit: () -> Unit) {
     val colors = listOf(Color(0xFF456A65), Color(0xFF9E7653), Color(0xFF685B82), Color(0xFF846D48), Color(0xFF3E5C72))
     val color = colors[(book.title.hashCode().toLong().let { kotlin.math.abs(it) } % colors.size).toInt()]
     Box(modifier.height(144.dp).background(color, RoundedCornerShape(topStart = 4.dp, topEnd = 4.dp)).clickable(onClick = onClick), contentAlignment = Alignment.Center) {
