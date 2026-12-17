@@ -233,6 +233,7 @@ private fun BookSpine(book: Book, modifier: Modifier, onClick: () -> Unit, onEdi
             val bitmap = remember(book.coverPath) { runCatching { android.graphics.BitmapFactory.decodeFile(book.coverPath)?.asImageBitmap() }.getOrNull() }
             if (bitmap != null) androidx.compose.foundation.Image(bitmap, book.title, Modifier.fillMaxSize(), contentScale = androidx.compose.ui.layout.ContentScale.Crop)
         }
+        IconButton(onClick = onEdit, modifier = Modifier.align(Alignment.TopEnd)) { Icon(Icons.Default.Edit, "Editar datos", tint = Color.White) }
         Column(Modifier.fillMaxSize().padding(8.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
             Text(book.title, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 5, overflow = TextOverflow.Ellipsis)
             Spacer(Modifier.height(8.dp))
