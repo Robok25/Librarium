@@ -35,7 +35,7 @@ private val walnut = Color(0xFF775439)
 
 data class Book(
     val uri: Uri, val title: String, val author: String, val series: String,
-    val category: String, val order: String, val fileName: String
+    val category: String, val order: String, val fileName: String, val coverPath: String = ""
 )
 
 class MainActivity : ComponentActivity() {
@@ -58,12 +58,10 @@ class MainActivity : ComponentActivity() {
                 }
             }
             MaterialTheme(colorScheme = lightColorScheme(primary = forest, background = cream, surface = cream)) {
-                if (reading != null) {
-                    ReaderScreen(reading!!, { reading = null }, { uri -> contentResolver.openInputStream(uri) })
-                } else LibraryScreen(
+                LibraryScreen(
                     books = books, hasFolder = folder != null, notice = notice,
                     chooseFolder = { chooser.launch(null) },
-                    refresh = { folder?.let(::scan) }, openBook = { reading = it }
+                    refresh = { folder?.let(::scan) }, openBook = { book -> startActivity(Intent(this, EpubReaderActivity::class.java).putExtra("uri", book.uri.toString()).putExtra("title", book.title)) }
                 )
             }
         }
@@ -141,7 +139,8 @@ class MainActivity : ComponentActivity() {
         } catch (_: Exception) {
             // An EPUB with broken metadata remains accessible by file name.
         }
-        return Book(uri, title, author, series, category, number, filename)
+        val cover = runCatching { CoverStore.extract(this, uri, title, author) }.getOrDefault("")
+        return Book(uri, title, author, series, category, number, filename, cover)
     }
 }
 
@@ -199,8 +198,12 @@ private fun LibraryScreen(books: List<Book>, hasFolder: Boolean, notice: String,
 private fun BookSpine(book: Book, modifier: Modifier, onClick: () -> Unit) {
     val colors = listOf(Color(0xFF456A65), Color(0xFF9E7653), Color(0xFF685B82), Color(0xFF846D48), Color(0xFF3E5C72))
     val color = colors[(book.title.hashCode().toLong().let { kotlin.math.abs(it) } % colors.size).toInt()]
-    Box(modifier.height(144.dp).background(color, RoundedCornerShape(topStart = 4.dp, topEnd = 4.dp)).clickable(onClick = onClick).padding(8.dp), contentAlignment = Alignment.Center) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+    Box(modifier.height(144.dp).background(color, RoundedCornerShape(topStart = 4.dp, topEnd = 4.dp)).clickable(onClick = onClick), contentAlignment = Alignment.Center) {
+        if (book.coverPath.isNotBlank()) {
+            val bitmap = remember(book.coverPath) { runCatching { android.graphics.BitmapFactory.decodeFile(book.coverPath)?.asImageBitmap() }.getOrNull() }
+            if (bitmap != null) androidx.compose.foundation.Image(bitmap, book.title, Modifier.fillMaxSize(), contentScale = androidx.compose.ui.layout.ContentScale.Crop)
+        }
+        Column(Modifier.fillMaxSize().padding(8.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
             Text(book.title, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 5, overflow = TextOverflow.Ellipsis)
             Spacer(Modifier.height(8.dp))
             Text(book.author, color = Color.White.copy(alpha = .8f), fontSize = 9.sp, maxLines = 2)
