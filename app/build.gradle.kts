@@ -15,6 +15,7 @@ android {
     }
     buildTypes { release { isMinifyEnabled = false } }
     compileOptions {
+        isCoreLibraryDesugaringEnabled = true
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
@@ -30,4 +31,9 @@ dependencies {
     implementation("androidx.compose.material:material-icons-extended")
     implementation("androidx.documentfile:documentfile:1.0.1")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.9.0")
+    implementation("androidx.fragment:fragment-ktx:1.8.6")
+    implementation("org.readium.kotlin-toolkit:readium-shared:3.1.0")
+    implementation("org.readium.kotlin-toolkit:readium-streamer:3.1.0")
+    implementation("org.readium.kotlin-toolkit:readium-navigator:3.1.0")
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
 }
