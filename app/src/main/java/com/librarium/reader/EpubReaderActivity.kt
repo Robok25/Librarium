@@ -15,8 +15,10 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.readium.r2.navigator.epub.EpubNavigatorFactory
 import org.readium.r2.navigator.epub.EpubNavigatorFragment
-import org.readium.r2.streamer.Streamer
-import org.readium.r2.shared.publication.asset.FileAsset
+import org.readium.r2.streamer.PublicationOpener
+import org.readium.r2.streamer.parser.DefaultPublicationParser
+import org.readium.r2.shared.util.asset.AssetRetriever
+import org.readium.r2.shared.util.http.DefaultHttpClient
 import java.io.File
 
 class EpubReaderActivity:FragmentActivity(){
@@ -30,7 +32,13 @@ class EpubReaderActivity:FragmentActivity(){
   if(savedInstanceState!=null){supportFragmentManager.fragmentFactory=EpubNavigatorFragment.createDummyFactory();finish();return}
   lifecycleScope.launch { try {
    val file=withContext(Dispatchers.IO){File(cacheDir,"reading.epub").also{f->contentResolver.openInputStream(uri)?.use{input->f.outputStream().use(input::copyTo)}?:error("No se pudo leer el archivo seleccionado")}}
-   val publication=withContext(Dispatchers.IO){Streamer(this@EpubReaderActivity).open(FileAsset(file),allowUserInteraction=false).getOrThrow()}
+   val publication=withContext(Dispatchers.IO){
+       val httpClient=DefaultHttpClient()
+       val assetRetriever=AssetRetriever(contentResolver,httpClient)
+       val parser=DefaultPublicationParser(this@EpubReaderActivity,httpClient,assetRetriever,null)
+       val asset=assetRetriever.retrieve(file).getOrThrow()
+       PublicationOpener(parser).open(asset,allowUserInteraction=false).getOrThrow()
+   }
    val factory=EpubNavigatorFactory(publication).createFragmentFactory(initialLocator=null)
    supportFragmentManager.fragmentFactory=factory
    supportFragmentManager.commitNow{add(host.id,EpubNavigatorFragment::class.java,Bundle(),"epub-reader")}
