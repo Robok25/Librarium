@@ -2,25 +2,25 @@
 
 Aplicación Android en español para organizar y leer EPUB en una biblioteca local.
 
-## Funciones
+## Incluye
 
-- Escanea una carpeta elegida por el usuario y sus subcarpetas buscando EPUB.
-- Ordena y filtra por autor, saga y categoría a partir de metadatos del libro.
-- Extrae las portadas incluidas en el EPUB; si no hay portada, intenta obtenerla de Google Books y la guarda en el teléfono.
-- Presenta los libros en una estantería visual y en listas agrupadas.
-- Abre EPUB mediante Readium, con navegación de lectura compatible con EPUB 2 y EPUB 3.
-- Conserva la carpeta seleccionada entre aperturas. Los archivos originales no se modifican.
-- Funciona sin conexión para libros y portadas ya almacenados; la consulta de portadas externas requiere internet.
+- Escaneo recursivo de una carpeta elegida por el usuario; la selección se conserva entre aperturas.
+- Biblioteca visual tipo estantería y listas agrupadas por autor, saga y categoría.
+- Búsqueda por título, autor, saga y categoría; edición local de esos metadatos cuando el EPUB no los trae.
+- Lectura EPUB 2 y EPUB 3 con Readium. El progreso se guarda automáticamente por libro y se restaura al abrirlo de nuevo.
+- Portadas extraídas del EPUB. Si no incluye una, intenta buscarlas en Google Books y guarda la imagen localmente.
+- Los archivos originales no se modifican y los libros locales se leen sin conexión.
 
-## Compilar e instalar
+## Instalar la APK
 
-Abre **Actions → Android APK**, descarga `librarium-debug-apk`, descomprime el archivo y ejecuta `app-debug.apk` en Android.
+Abre **Actions → Android APK**, entra a la ejecución exitosa más reciente, descarga el artefacto `librarium-debug-apk`, descomprímelo e instala `app-debug.apk` en Android. Android podría pedir autorización para instalar aplicaciones de esta fuente.
 
-## Alcance actual
+## Consideraciones
 
-La organización por saga/categoría depende de que el archivo EPUB incluya esos datos; en esta versión los metadatos incompletos pueden aparecer como «Sin saga» o «Sin categoría». No se incluye edición manual todavía. La compilación automatizada debe finalizar correctamente antes de instalar esta revisión. Las funciones de marcadores, personalización, progreso persistente y respaldo aún no están integradas.
-
-Readium da soporte a EPUB, pero EPUB con DRM comercial propietario puede no abrirse. Las portadas faltantes se buscan por título y autor en Google Books; un resultado externo puede no coincidir exactamente y la búsqueda no se realiza si el teléfono está sin conexión.
+- La organización automática depende de los metadatos integrados; se pueden corregir desde el botón de edición del libro.
+- Las portadas externas requieren internet y pueden no coincidir exactamente. Si falla la búsqueda, la app muestra el libro con una cubierta de color.
+- EPUB protegidos con DRM comercial podrían no abrirse.
+- Ajustes de tipografía/tema, marcadores y sincronización en la nube no están incluidos en esta versión.
 
 ## Tecnología
 
