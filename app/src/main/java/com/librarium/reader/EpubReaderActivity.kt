@@ -17,6 +17,7 @@ import org.json.JSONObject
 import org.readium.r2.navigator.Navigator
 import org.readium.r2.navigator.epub.EpubNavigatorFactory
 import org.readium.r2.navigator.epub.EpubNavigatorFragment
+import org.readium.r2.shared.util.getOrElse
 import org.readium.r2.shared.publication.Locator
 import org.readium.r2.streamer.PublicationOpener
 import org.readium.r2.streamer.parser.DefaultPublicationParser
@@ -49,8 +50,8 @@ class EpubReaderActivity : FragmentActivity() {
                 val publication = withContext(Dispatchers.IO) {
                     val httpClient = DefaultHttpClient(); val retriever = AssetRetriever(contentResolver, httpClient)
                     val parser = DefaultPublicationParser(this@EpubReaderActivity, httpClient, retriever, null)
-                    val asset = retriever.retrieve(file).getOrThrow()
-                    PublicationOpener(parser).open(asset, allowUserInteraction = false).getOrThrow()
+                    val asset = retriever.retrieve(file).getOrElse { throw IllegalStateException(it.message) }
+                    PublicationOpener(parser).open(asset, allowUserInteraction = true).getOrElse { throw IllegalStateException(it.message) }
                 }
                 val saved = prefs.getString(progressKey, null)?.let { runCatching { Locator.fromJSON(JSONObject(it)) }.getOrNull() }
                 supportFragmentManager.fragmentFactory = EpubNavigatorFactory(publication).createFragmentFactory(initialLocator = saved)
