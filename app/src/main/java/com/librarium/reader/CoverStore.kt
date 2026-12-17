@@ -3,6 +3,7 @@ package com.librarium.reader
 import android.content.Context
 import android.net.Uri
 import org.w3c.dom.Element
+import org.json.JSONObject
 import java.io.File
 import java.io.FileOutputStream
 import java.net.HttpURLConnection
@@ -71,7 +72,7 @@ object CoverStore {
                 val connection = URL("https://www.googleapis.com/books/v1/volumes?q=$q&maxResults=1&fields=items(volumeInfo/imageLinks)").openConnection() as HttpURLConnection
                 connection.connectTimeout = 5000; connection.readTimeout = 5000
                 val json = connection.inputStream.bufferedReader().use { it.readText() }; connection.disconnect()
-                val imageUrl = Regex(""thumbnail"\\s*:\\s*"([^"]+)"").find(json)?.groupValues?.get(1)?.replace("\\u0026", "&")?.replace("http://", "https://") ?: return@runCatching ""
+                val imageUrl = JSONObject(json).optJSONArray("items")?.optJSONObject(0)?.optJSONObject("volumeInfo")?.optJSONObject("imageLinks")?.optString("thumbnail")?.takeIf { it.isNotBlank() }?.replace("\\u0026", "&")?.replace("http://", "https://") ?: return@runCatching ""
                 val image = URL(imageUrl).openConnection() as HttpURLConnection
                 image.connectTimeout = 5000; image.readTimeout = 5000
                 val output = File(dir, "$key.jpg")
