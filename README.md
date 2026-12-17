@@ -1,28 +1,27 @@
 # Librarium 📚
 
-Lector y biblioteca personal de EPUB para Android. Interfaz en español, sin cuentas, sin anuncios y sin conexión obligatoria.
+Aplicación Android en español para organizar y leer EPUB en una biblioteca local.
 
-## Primera etapa (0.1.0)
+## Funciones
 
-- Selector de carpeta con permisos persistentes de Android.
-- Exploración recursiva de archivos EPUB.
-- Lectura local de metadatos OPF (título, autor, categoría y saga cuando están disponibles).
-- Estantería decorativa y vistas agrupadas por autor, saga y categoría.
-- Búsqueda y actualización manual de biblioteca.
-- Compilación de APK debug por GitHub Actions.
+- Escanea una carpeta elegida por el usuario y sus subcarpetas buscando EPUB.
+- Ordena y filtra por autor, saga y categoría a partir de metadatos del libro.
+- Extrae las portadas incluidas en el EPUB; si no hay portada, intenta obtenerla de Google Books y la guarda en el teléfono.
+- Presenta los libros en una estantería visual y en listas agrupadas.
+- Abre EPUB mediante Readium, con navegación de lectura compatible con EPUB 2 y EPUB 3.
+- Conserva la carpeta seleccionada entre aperturas. Los archivos originales no se modifican.
+- Funciona sin conexión para libros y portadas ya almacenados; la consulta de portadas externas requiere internet.
 
-**Importante:** la pantalla de lectura todavía es un marcador de posición. Esta etapa valida importación y biblioteca; no es un lector EPUB funcional aún. Portadas, caché de catálogo, progreso y motor Readium se integrarán después. Algunos archivos sin metadatos de saga se clasificarán como «Sin saga».
+## Compilar e instalar
 
-## APK
+Abre **Actions → Android APK**, descarga `librarium-debug-apk`, descomprime el archivo y ejecuta `app-debug.apk` en Android.
 
-Abre la pestaña **Actions**, selecciona **Android APK** y descarga el artefacto `librarium-debug-apk` de una ejecución exitosa. Extrae el ZIP y abre `app-debug.apk` en Android.
+## Alcance actual
+
+La organización por saga/categoría depende de que el archivo EPUB incluya esos datos; en esta versión los metadatos incompletos pueden aparecer como «Sin saga» o «Sin categoría». No se incluye edición manual todavía. La compilación automatizada debe finalizar correctamente antes de instalar esta revisión. Las funciones de marcadores, personalización, progreso persistente y respaldo aún no están integradas.
+
+Readium da soporte a EPUB, pero EPUB con DRM comercial propietario puede no abrirse. Las portadas faltantes se buscan por título y autor en Google Books; un resultado externo puede no coincidir exactamente y la búsqueda no se realiza si el teléfono está sin conexión.
 
 ## Tecnología
 
-Android nativo · Kotlin · Jetpack Compose · Storage Access Framework. Sin permisos invasivos de almacenamiento.
-
-## Siguientes etapas
-
-1. Incorporar motor Readium para lectura, índice y progreso.
-2. Extraer portadas, cachear metadatos y reconocer sagas EPUB 3/Calibre con refinamientos.
-3. Personalización de temas, tipografía, marcadores, notas y estadísticas.
+Kotlin · Jetpack Compose · Readium Kotlin Toolkit · Android Storage Access Framework · GitHub Actions.
